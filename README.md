@@ -39,6 +39,8 @@ App
 │   │   └── ColorDot
 │   └── OffSeasonList  → Panel     (children: список)
 │       └── ColorDot
+├── Panel «Все товары»             (children: список, на «Обзоре»)
+│   └── ProductRow × N             (остаток в let, кнопки − и +)
 ├── CatalogPage
 │   ├── PageHeader                 (children: кнопка «Новая модель»)
 │   ├── CatalogFilters
@@ -85,6 +87,10 @@ App
 | `AddItemDialog` | поля новой модели                         | форма добавления          |
 
 Данные идут сверху вниз через props, события — снизу вверх через callback-и.
+
+Исключение — `ProductRow`: остаток хранится в обычной переменной `let`. Клик меняет
+переменную и пишет в консоль, но экран не обновляется: React перерисовывает компонент
+только при изменении state или props.
 
 ## Структура
 

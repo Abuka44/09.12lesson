@@ -3,13 +3,16 @@ import { useState } from 'react'
 import { AddItemDialog } from '@/components/catalog/AddItemDialog'
 import { CatalogPage } from '@/components/catalog/CatalogPage'
 import { ItemDialog } from '@/components/catalog/ItemDialog'
+import { Panel } from '@/components/common/Panel'
 import { JournalPage } from '@/components/journal/JournalPage'
 import { NavItem } from '@/components/layout/NavItem'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { OverviewPage } from '@/components/overview/OverviewPage'
+import { ProductRow } from '@/components/ProductRow'
 import { Button } from '@/components/ui/button'
 import { useStock } from '@/hooks/useStock'
 import { useTheme } from '@/hooks/useTheme'
+import { totalUnits } from '@/lib/stock'
 
 const PAGES = [
   { id: 'overview', label: 'Обзор', icon: LayoutDashboard },
@@ -41,7 +44,21 @@ function App() {
 
       <main className="grid min-w-0 flex-1 content-start gap-5 p-4 md:p-8">
         {page === 'overview' && (
-          <OverviewPage items={items} onOpenItem={setOpenItemId} />
+          <>
+            <OverviewPage items={items} onOpenItem={setOpenItemId} />
+            <Panel title="Все товары">
+              <ul className="divide-y">
+                {items.map((item) => (
+                  <ProductRow
+                    key={item.id}
+                    name={item.name}
+                    category={item.category}
+                    initialStock={totalUnits(item)}
+                  />
+                ))}
+              </ul>
+            </Panel>
+          </>
         )}
         {page === 'catalog' && (
           <CatalogPage
