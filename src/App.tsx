@@ -1,85 +1,77 @@
+import { History, LayoutDashboard, LayoutGrid, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { Badge } from '@/components/ui/badge'
+import { AddItemDialog } from '@/components/catalog/AddItemDialog'
+import { CatalogPage } from '@/components/catalog/CatalogPage'
+import { ItemDialog } from '@/components/catalog/ItemDialog'
+import { JournalPage } from '@/components/journal/JournalPage'
+import { NavItem } from '@/components/layout/NavItem'
+import { Sidebar } from '@/components/layout/Sidebar'
+import { OverviewPage } from '@/components/overview/OverviewPage'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { useStock } from '@/hooks/useStock'
+import { useTheme } from '@/hooks/useTheme'
 
-type HelloResponse = { message: string; time: string }
+const PAGES = [
+  { id: 'overview', label: 'Обзор', icon: LayoutDashboard },
+  { id: 'catalog', label: 'Каталог', icon: LayoutGrid },
+  { id: 'journal', label: 'Журнал', icon: History },
+] as const
+
+type Page = (typeof PAGES)[number]['id']
 
 function App() {
-  const [count, setCount] = useState(0)
-  const [name, setName] = useState('')
-  const [reply, setReply] = useState<HelloResponse | null>(null)
-  const [loading, setLoading] = useState(false)
+  const { items, movements, applyOperation, addItem, removeItem, reset } =
+    useStock()
+  const { dark, toggleTheme } = useTheme()
+  const [page, setPage] = useState<Page>('overview')
+  const [openItemId, setOpenItemId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
 
-  async function callWorker() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/hello')
-      setReply((await res.json()) as HelloResponse)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const openItem = items.find((i) => i.id === openItemId)
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center gap-6 p-6">
-      <header className="space-y-2">
-        <div className="flex flex-wrap gap-2">
-          <Badge>Vite</Badge>
-          <Badge variant="secondary">React</Badge>
-          <Badge variant="outline">shadcn/ui</Badge>
-          <Badge variant="outline">Cloudflare</Badge>
-        </div>
-        <h1 className="text-3xl font-semibold tracking-tight">Demo проект</h1>
-        <p className="text-muted-foreground">
-          Vite + React + shadcn/ui, запускается через Cloudflare Vite plugin.
-        </p>
-      </header>
+    <div className="min-h-svh md:flex">
+      <Sidebar dark={dark} onToggleTheme={toggleTheme}>
+        {PAGES.map(({ id, label, icon: Icon }) => (
+          <NavItem key={id} active={page === id} onClick={() => setPage(id)}>
+            <Icon /> {label}
+          </NavItem>
+        ))}
+      </Sidebar>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Компоненты shadcn/ui</CardTitle>
-          <CardDescription>Кнопка, input и состояние React</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Input
-            placeholder="Ваше имя"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+      <main className="grid min-w-0 flex-1 content-start gap-5 p-4 md:p-8">
+        {page === 'overview' && (
+          <OverviewPage items={items} onOpenItem={setOpenItemId} />
+        )}
+        {page === 'catalog' && (
+          <CatalogPage
+            items={items}
+            onOpenItem={setOpenItemId}
+            onAdd={() => setAdding(true)}
           />
-          <p>Привет, {name || 'незнакомец'}!</p>
-          <Button onClick={() => setCount((c) => c + 1)}>
-            Нажатий: {count}
-          </Button>
-        </CardContent>
-      </Card>
+        )}
+        {page === 'journal' && <JournalPage movements={movements} />}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Cloudflare Worker</CardTitle>
-          <CardDescription>
-            Запрос к <code>/api/hello</code> обрабатывает worker/index.ts
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Button variant="outline" onClick={callWorker} disabled={loading}>
-            {loading ? 'Загрузка…' : 'Вызвать Worker'}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
+          Учебный проект · данные хранятся в браузере
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RotateCcw /> Вернуть демо-данные
           </Button>
-          {reply && (
-            <pre className="rounded-md bg-muted p-3 text-sm">
-              {JSON.stringify(reply, null, 2)}
-            </pre>
-          )}
-        </CardContent>
-      </Card>
-    </main>
+        </footer>
+      </main>
+
+      {openItem && (
+        <ItemDialog
+          item={openItem}
+          onApply={applyOperation}
+          onRemove={removeItem}
+          onClose={() => setOpenItemId(null)}
+        />
+      )}
+      {adding && (
+        <AddItemDialog onSubmit={addItem} onClose={() => setAdding(false)} />
+      )}
+    </div>
   )
 }
 

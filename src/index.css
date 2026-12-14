@@ -128,3 +128,23 @@
     @apply font-sans;
     }
 }
+.dark {
+  color-scheme: dark;
+}
+
+/* Фирменные цвета склада одежды */
+:root {
+  --primary: oklch(0.5 0.19 285);
+  --primary-foreground: oklch(0.99 0 0);
+  --background: oklch(0.975 0.008 285);
+  --ring: oklch(0.6 0.17 285);
+  --radius: 1rem;
+}
+
+.dark {
+  --primary: oklch(0.72 0.15 290);
+  --primary-foreground: oklch(0.18 0.04 290);
+  --background: oklch(0.17 0.025 285);
+  --card: oklch(0.22 0.03 285);
+  --ring: oklch(0.72 0.15 290);
+}

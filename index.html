@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lessen9.12</title>
+    <title>Склад одежды</title>
+    <script>
+      // тема до первой отрисовки, чтобы страница не мигала
+      const theme = localStorage.getItem('theme')
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
