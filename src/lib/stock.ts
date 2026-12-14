@@ -2,6 +2,8 @@ import { SIZES, type Item, type Season, type Size } from '@/types'
 
 /** Меньше этого количества одного размера — пора заказывать */
 export const MIN_PER_SIZE = 3
+/** Минимум на модель целиком: по MIN_PER_SIZE каждого размера */
+export const MIN_PER_MODEL = MIN_PER_SIZE * SIZES.length
 
 const numberFormat = new Intl.NumberFormat('ru-RU')
 export const formatNumber = (value: number) => numberFormat.format(value)

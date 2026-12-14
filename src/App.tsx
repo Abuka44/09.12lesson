@@ -50,7 +50,9 @@ function App() {
               <ul className="divide-y">
                 {items.map((item) => (
                   <ProductRow
-                    key={item.id}
+                    // остаток в ключе: после прихода или отгрузки строка
+                    // создаётся заново и берёт новое значение
+                    key={`${item.id}:${totalUnits(item)}`}
                     name={item.name}
                     category={item.category}
                     initialStock={totalUnits(item)}
