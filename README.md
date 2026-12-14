@@ -3,6 +3,8 @@
 Dashboard склада одежды: модели, размерная сетка, приход и отгрузки, сезонность.
 React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui, Recharts и Cloudflare Vite plugin.
 
+Демо: https://clothing-warehouse.abuka2x.workers.dev
+
 ## Возможности
 
 - **Обзор:** показатели, тепловая размерная сетка, доли категорий, разрывы в размерах, товары вне сезона;
