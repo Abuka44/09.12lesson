@@ -4,6 +4,8 @@ import { SIZES, type Item, type Season, type Size } from '@/types'
 export const MIN_PER_SIZE = 3
 /** Минимум на модель целиком: по MIN_PER_SIZE каждого размера */
 export const MIN_PER_MODEL = MIN_PER_SIZE * SIZES.length
+/** Модель «заканчивается», если её осталось меньше этого количества */
+export const ENDING_STOCK = 3
 
 const numberFormat = new Intl.NumberFormat('ru-RU')
 export const formatNumber = (value: number) => numberFormat.format(value)

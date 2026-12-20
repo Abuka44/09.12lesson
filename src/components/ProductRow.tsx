@@ -6,11 +6,12 @@ import { formatNumber, MIN_PER_MODEL } from '@/lib/stock'
 type Props = {
   name: string
   category: string
-  initialStock: number
+  /** Остаток хранит App: строка только показывает его */
+  stock: number
+  onChange: (next: number) => void
 }
 
-export function ProductRow({ name, category, initialStock }: Props) {
-  const [stock, setStock] = useState(initialStock)
+export function ProductRow({ name, category, stock, onChange }: Props) {
   // useState со строкой: подпись о последнем действии
   const [message, setMessage] = useState('')
 
@@ -18,7 +19,7 @@ export function ProductRow({ name, category, initialStock }: Props) {
     // остаток не может быть меньше нуля
     const next = Math.max(0, stock + delta)
     const changed = formatNumber(Math.abs(next - stock))
-    setStock(next)
+    onChange(next)
     setMessage(delta > 0 ? `Добавили ${changed}` : `Списали ${changed}`)
     console.log(name, next)
   }

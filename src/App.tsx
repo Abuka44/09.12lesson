@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useStock } from '@/hooks/useStock'
 import { useTheme } from '@/hooks/useTheme'
-import { totalUnits } from '@/lib/stock'
+import { ENDING_STOCK, totalUnits } from '@/lib/stock'
+import type { Item } from '@/types'
 
 const PAGES = [
   { id: 'overview', label: 'Обзор', icon: LayoutDashboard },
@@ -33,7 +34,16 @@ function App() {
   // useState со строкой: то, что набрано в поиске по списку «Все товары»
   const [search, setSearch] = useState('')
 
+  // Остатки, которые меняют кнопки в строках товара. Хранятся здесь, а не в строке,
+  // поэтому не пропадают при поиске и смене раздела. Значение — на сколько
+  // остаток отличается от склада (id → разница)
+  const [shifts, setShifts] = useState<Record<string, number>>({})
+
   const openItem = items.find((i) => i.id === openItemId)
+  const stockOf = (item: Item) => totalUnits(item) + (shifts[item.id] ?? 0)
+  const changeStock = (item: Item, next: number) =>
+    setShifts((prev) => ({ ...prev, [item.id]: next - totalUnits(item) }))
+  const endingCount = items.filter((i) => stockOf(i) < ENDING_STOCK).length
   const foundItems = items.filter((i) =>
     i.name.toLowerCase().includes(search.trim().toLowerCase()),
   )
@@ -53,6 +63,10 @@ function App() {
           <>
             <OverviewPage items={items} onOpenItem={setOpenItemId} />
             <Panel title="Все товары">
+              <p className="mb-3 text-sm">
+                Заканчивается:{' '}
+                <strong className="tabular-nums">{endingCount}</strong>
+              </p>
               <Input
                 type="search"
                 aria-label="Поиск по названию"
@@ -68,12 +82,11 @@ function App() {
               <ul className="divide-y">
                 {foundItems.map((item) => (
                   <ProductRow
-                    // остаток в ключе: после прихода или отгрузки строка
-                    // создаётся заново и берёт новое значение
-                    key={`${item.id}:${totalUnits(item)}`}
+                    key={item.id}
                     name={item.name}
                     category={item.category}
-                    initialStock={totalUnits(item)}
+                    stock={stockOf(item)}
+                    onChange={(next) => changeStock(item, next)}
                   />
                 ))}
               </ul>
@@ -91,7 +104,14 @@ function App() {
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
           Учебный проект · данные хранятся в браузере
-          <Button variant="ghost" size="sm" onClick={reset}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              reset()
+              setShifts({})
+            }}
+          >
             <RotateCcw /> Вернуть демо-данные
           </Button>
         </footer>
