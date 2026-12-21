@@ -12,8 +12,13 @@ function Kpi({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function KpiStrip({ items }: { items: Item[] }) {
-  const units = items.reduce((sum, i) => sum + totalUnits(i), 0)
+type Props = {
+  items: Item[]
+  /** Всего вещей с учётом правок из списка товаров */
+  units: number
+}
+
+export function KpiStrip({ items, units }: Props) {
   const value = items.reduce((sum, i) => sum + totalUnits(i) * i.cost, 0)
   const missing = getShortages(items).filter((s) => s.quantity === 0).length
 

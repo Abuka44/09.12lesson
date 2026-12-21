@@ -1,5 +1,5 @@
 import { History, LayoutDashboard, LayoutGrid, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AddItemDialog } from '@/components/catalog/AddItemDialog'
 import { CatalogPage } from '@/components/catalog/CatalogPage'
 import { ItemDialog } from '@/components/catalog/ItemDialog'
@@ -44,6 +44,15 @@ function App() {
   const changeStock = (item: Item, next: number) =>
     setShifts((prev) => ({ ...prev, [item.id]: next - totalUnits(item) }))
   const endingCount = items.filter((i) => stockOf(i) < ENDING_STOCK).length
+  // Всего вещей с учётом правок из строк: его показывают «Вещей на складе»
+  // и заголовок вкладки
+  const totalCount = items.reduce((sum, i) => sum + stockOf(i), 0)
+
+  useEffect(() => {
+    // что делать: записать число в заголовок вкладки браузера
+    document.title = `Всего товаров: ${totalCount}`
+    // массив зависимостей: повторять только когда изменилось totalCount
+  }, [totalCount])
   const foundItems = items.filter((i) =>
     i.name.toLowerCase().includes(search.trim().toLowerCase()),
   )
@@ -61,7 +70,11 @@ function App() {
       <main className="grid min-w-0 flex-1 content-start gap-5 p-4 md:p-8">
         {page === 'overview' && (
           <>
-            <OverviewPage items={items} onOpenItem={setOpenItemId} />
+            <OverviewPage
+              items={items}
+              units={totalCount}
+              onOpenItem={setOpenItemId}
+            />
             <Panel title="Все товары">
               <p className="mb-3 text-sm">
                 Заканчивается:{' '}

@@ -8,14 +8,16 @@ import type { Item } from '@/types'
 
 type Props = {
   items: Item[]
+  /** Всего вещей с учётом правок из списка товаров */
+  units: number
   onOpenItem: (itemId: string) => void
 }
 
-export function OverviewPage({ items, onOpenItem }: Props) {
+export function OverviewPage({ items, units, onOpenItem }: Props) {
   return (
     <>
       <PageHeader title="Обзор" description="Состояние запасов на сегодня" />
-      <KpiStrip items={items} />
+      <KpiStrip items={items} units={units} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <SizeMatrix items={items} />
         <CategoryDonut items={items} />
