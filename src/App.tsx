@@ -24,6 +24,33 @@ const PAGES = [
 
 type Page = (typeof PAGES)[number]['id']
 
+const SHIFTS_KEY = 'clothing-shifts-v1'
+
+// Начальные остатки: пока в строках товара ничего не меняли, правок нет
+// и остаток каждой модели равен складскому
+const startStock: Record<string, number> = {}
+
+// Читаем сохранённые остатки; если там пусто или данные повреждены — startStock
+function loadShifts(): Record<string, number> {
+  try {
+    const saved = localStorage.getItem(SHIFTS_KEY)
+    if (saved) {
+      const data: unknown = JSON.parse(saved)
+      if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
+        return Object.fromEntries(
+          Object.entries(data).filter(
+            (entry): entry is [string, number] =>
+              typeof entry[1] === 'number' && Number.isFinite(entry[1]),
+          ),
+        )
+      }
+    }
+  } catch {
+    // повреждённые или недоступные данные — берём startStock
+  }
+  return startStock
+}
+
 function App() {
   const { items, movements, applyOperation, addItem, removeItem, reset } =
     useStock()
@@ -36,11 +63,14 @@ function App() {
 
   // Остатки, которые меняют кнопки в строках товара. Хранятся здесь, а не в строке,
   // поэтому не пропадают при поиске и смене раздела. Значение — на сколько
-  // остаток отличается от склада (id → разница)
-  const [shifts, setShifts] = useState<Record<string, number>>({})
+  // остаток отличается от склада (id → разница). Начальное значение читается
+  // из localStorage, поэтому остатки переживают обновление страницы
+  const [shifts, setShifts] = useState<Record<string, number>>(loadShifts)
 
   const openItem = items.find((i) => i.id === openItemId)
-  const stockOf = (item: Item) => totalUnits(item) + (shifts[item.id] ?? 0)
+  // не меньше нуля, даже если склад уменьшился после сохранённой правки
+  const stockOf = (item: Item) =>
+    Math.max(0, totalUnits(item) + (shifts[item.id] ?? 0))
   const changeStock = (item: Item, next: number) =>
     setShifts((prev) => ({ ...prev, [item.id]: next - totalUnits(item) }))
   const endingCount = items.filter((i) => stockOf(i) < ENDING_STOCK).length
@@ -53,6 +83,16 @@ function App() {
     document.title = `Всего товаров: ${totalCount}`
     // массив зависимостей: повторять только когда изменилось totalCount
   }, [totalCount])
+
+  useEffect(() => {
+    console.log('сохраняю остатки')
+    try {
+      localStorage.setItem(SHIFTS_KEY, JSON.stringify(shifts))
+    } catch {
+      // приватный режим — работаем без сохранения
+    }
+  }, [shifts])
+
   const foundItems = items.filter((i) =>
     i.name.toLowerCase().includes(search.trim().toLowerCase()),
   )
