@@ -1,18 +1,72 @@
 import { useEffect, useState } from 'react'
 import { createSeed, formatSku } from '@/data/seed'
-import type { Item, Movement, NewItem, StockOperation } from '@/types'
+import {
+  CATEGORIES,
+  COLORS,
+  SEASONS,
+  SIZES,
+  type Item,
+  type Movement,
+  type NewItem,
+  type StockOperation,
+} from '@/types'
 
 const STORAGE_KEY = 'clothing-stock-v1'
 
 type State = { items: Item[]; movements: Movement[] }
 
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const isNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v)
+const oneOf = (list: readonly string[], v: unknown) =>
+  typeof v === 'string' && list.includes(v)
+const isSizeStock = (v: unknown) =>
+  isObject(v) && SIZES.every((size) => isNumber(v[size]))
+
+// Запись из localStorage могла быть испорчена: проверяем форму каждой модели
+function isItem(v: unknown): v is Item {
+  return (
+    isObject(v) &&
+    typeof v.id === 'string' &&
+    typeof v.sku === 'string' &&
+    typeof v.name === 'string' &&
+    oneOf(CATEGORIES, v.category) &&
+    oneOf(Object.keys(COLORS), v.color) &&
+    oneOf(SEASONS, v.season) &&
+    isNumber(v.price) &&
+    isNumber(v.cost) &&
+    isSizeStock(v.stock)
+  )
+}
+
+function isMovement(v: unknown): v is Movement {
+  return (
+    isObject(v) &&
+    typeof v.id === 'string' &&
+    typeof v.itemName === 'string' &&
+    oneOf(SIZES, v.size) &&
+    (v.type === 'in' || v.type === 'out') &&
+    isNumber(v.quantity) &&
+    typeof v.comment === 'string' &&
+    typeof v.date === 'string' &&
+    !Number.isNaN(Date.parse(v.date))
+  )
+}
+
 function loadState(): State {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
-      const state = JSON.parse(saved) as State
-      if (Array.isArray(state.items) && Array.isArray(state.movements)) {
-        return state
+      const state: unknown = JSON.parse(saved)
+      if (
+        isObject(state) &&
+        Array.isArray(state.items) &&
+        Array.isArray(state.movements) &&
+        state.items.every(isItem) &&
+        state.movements.every(isMovement)
+      ) {
+        return { items: state.items, movements: state.movements }
       }
     }
   } catch {

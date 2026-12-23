@@ -1,10 +1,24 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CatalogFilters, type Filters } from '@/components/catalog/CatalogFilters'
 import { ItemCard } from '@/components/catalog/ItemCard'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
-import type { Item } from '@/types'
+import { CATEGORIES, type Item } from '@/types'
+
+const CATEGORY_KEY = 'clothing-category-v1'
+
+// Выбранная категория из localStorage; если записи нет или она испорчена — «все»
+function loadCategory(): Filters['category'] {
+  try {
+    const saved = localStorage.getItem(CATEGORY_KEY)
+    const found = CATEGORIES.find((category) => category === saved)
+    if (found) return found
+  } catch {
+    // недоступное хранилище — показываем все категории
+  }
+  return 'all'
+}
 
 type Props = {
   items: Item[]
@@ -13,11 +27,20 @@ type Props = {
 }
 
 export function CatalogPage({ items, onOpenItem, onAdd }: Props) {
-  const [filters, setFilters] = useState<Filters>({
+  const [filters, setFilters] = useState<Filters>(() => ({
     search: '',
-    category: 'all',
+    category: loadCategory(),
     season: 'all',
-  })
+  }))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CATEGORY_KEY, filters.category)
+    } catch {
+      // приватный режим — работаем без сохранения
+    }
+  }, [filters.category])
+
   const query = filters.search.trim().toLowerCase()
   const visible = items.filter(
     (item) =>
